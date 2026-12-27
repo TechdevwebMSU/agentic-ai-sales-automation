@@ -1,0 +1,9 @@
+{
+  "name": "demo-booking",
+  "description": "Sanitized configuration example for booking product demonstrations",
+  "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+  }
+}

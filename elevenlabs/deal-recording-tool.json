@@ -1,0 +1,9 @@
+{
+  "name": "deal-recording",
+  "description": "Sanitized configuration example for recording deal updates",
+  "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+  }
+}

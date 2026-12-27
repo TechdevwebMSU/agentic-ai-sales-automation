@@ -1,9 +1,72 @@
 {
-  "name": "demo-booking",
-  "description": "Sanitized configuration example for booking product demonstrations",
-  "parameters": {
-    "type": "object",
-    "properties": {},
-    "required": []
-  }
+  "type": "webhook",
+  "name": "demo_booking",
+  "description": "Use this tool to schedule a demo with the caller. Provide their name and time slot they would like, aiming for 2pm PST on weekdays or whenever is convenient for them.",
+  "disable_interruptions": false,
+  "interruption_mode": "allow",
+  "force_pre_tool_speech": true,
+  "pre_tool_speech": "force",
+  "tool_call_sound": "typing",
+  "tool_call_sound_behavior": "auto",
+  "tool_error_handling_mode": "auto",
+  "large_result_handling": {
+    "enabled": true,
+    "max_text_result_length": null,
+    "max_voice_result_length": null
+  },
+  "execution_mode": "immediate",
+  "block_concurrent_calls": false,
+  "follow_redirects": false,
+  "follow_redirects_allowed_domains": [],
+  "api_schema": {
+    "url": "https://example.com/webhook/YOUR_DEMO_BOOKING_WEBHOOK",
+    "method": "POST",
+    "path_params_schema": [],
+    "query_params_schema": [],
+    "request_body_schema": {
+      "id": "body",
+      "type": "object",
+      "description": "Give the name of the person who is calling and their preferred time slot.",
+      "properties": [
+        {
+          "id": "name",
+          "type": "string",
+          "value_type": "llm_prompt",
+          "description": "The name of the caller, firstname and lastname.",
+          "dynamic_variable": "",
+          "constant_value": "",
+          "enum": null,
+          "is_system_provided": false,
+          "required": false
+        },
+        {
+          "id": "timeslot",
+          "type": "string",
+          "value_type": "llm_prompt",
+          "description": "A textual description of when the caller would like to receive their demo, such as 2PM PST on Monday January 5th 2026.",
+          "dynamic_variable": "",
+          "constant_value": "",
+          "enum": null,
+          "is_system_provided": false,
+          "required": true
+        }
+      ],
+      "additional_properties": null,
+      "required": false,
+      "dynamic_variable": "",
+      "value_type": "llm_prompt"
+    },
+    "request_headers": [],
+    "content_type": "application/json",
+    "auth_connection": null,
+    "mtls_auth_connection": null,
+    "mtls_on_token_request": false,
+    "response_filter": null
+  },
+  "assignments": [],
+  "response_timeout_secs": 120,
+  "dynamic_variables": {
+    "dynamic_variable_placeholders": {}
+  },
+  "response_mocks": []
 }

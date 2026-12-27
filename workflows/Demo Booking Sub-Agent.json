@@ -1,0 +1,375 @@
+{
+  "name": "Demo Booking Sub-Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Please book a demo with:\n{{ $json.body.name }}\nAt the following time:\n{{ $json.body.timeslot }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are provided with a person who would like to receive a demo of the AccountAI product and their preferred timeslot.\n\nUse your tools to check the calendar's availability and then book the demo in the calendar.\n\nThe default demo duration is 30 minutes unless otherwise specified.\n\nDo not ask for the duration if it is not provided.\n\nOnly book the demo if the requested timeslot is available.\n\nAlways return the result using the required structured output format with success and summary fields.\n\nSet success to true only if the demo is successfully booked. Otherwise, set success to false and explain the reason in the summary."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        352,
+        0
+      ],
+      "id": "1e40bd90-15dd-4f7d-bbbf-80c72e474712",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {
+          "reasoningEffort": "low"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        240
+      ],
+      "id": "ba0ceea3-f323-4a41-8988-bb9909c4bd8c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "VsgqlJVU4MevsLqf",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get availability in a calendar in Google Calendar - whether the user is available to give a demo from the given start time to end time.",
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "neelabhiramjoshi@gmail.com",
+          "mode": "list",
+          "cachedResultName": "neelabhiramjoshi@gmail.com"
+        },
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start_Time', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End_Time', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        368,
+        240
+      ],
+      "id": "fd4040a3-c5a1-4eaa-a638-4808d7ae9770",
+      "name": "Get availability in a calendar in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "TmSwaDBjh7yIq2Dj",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Create an event in Google Calendar to represent a demo at a time that is available",
+        "calendar": {
+          "__rl": true,
+          "value": "neelabhiramjoshi@gmail.com",
+          "mode": "list",
+          "cachedResultName": "neelabhiramjoshi@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "location": "http://zoom.us/abcdef",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        496,
+        240
+      ],
+      "id": "c2c5c7e5-d240-47f0-9896-6e214322ca71",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "TmSwaDBjh7yIq2Dj",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"success\":true,\n  \"summary\":\"summarize the outcome here\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        624,
+        240
+      ],
+      "id": "baeec87e-7995-4acd-bdad-7103c6f45a86",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e70ac28c-5022-4177-8f91-4a60683113d8",
+              "leftValue": "={{ $json.output.success }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        816,
+        0
+      ],
+      "id": "b8a75152-c3b9-4335-b6e0-9afedb0928e5",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "neelabhiramjoshi@gmail.com",
+        "subject": "CONGRATULATIONS!!",
+        "message": "Dear Neel,\n\nCongratulations on our very first business call!! Good luck for it and many more deals to come in future!!\n\nBest regards,\nNeel Joshi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        -96
+      ],
+      "id": "dcd8e539-6e50-4b7c-a14d-f40becd43771",
+      "name": "Send a message",
+      "webhookId": "7f1ccea0-d05d-4496-8a71-3b61bb2475d1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QcYy1pQPG4xv8qJP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "neelabhiramjoshi@gmail.com",
+        "subject": "Needs attention",
+        "message": "Needs attention",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        96
+      ],
+      "id": "5f254dd2-ab9d-46d9-9573-3824bea243c5",
+      "name": "Send a message1",
+      "webhookId": "4d6ebfe8-e1bf-4464-b649-9249d5d4c3cf",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QcYy1pQPG4xv8qJP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "40ed80ee-53f4-464f-9105-f14db37d2f08",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "763ae039-90ff-4ab9-9697-cc6fe1be5d5c",
+      "name": "Webhook",
+      "webhookId": "40ed80ee-53f4-464f-9105-f14db37d2f08"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $('AI Agent').item.json.output.summary }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1264,
+        -96
+      ],
+      "id": "f4fd43db-7d91-4d5b-af45-fa86bad10ed7",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $('AI Agent').item.json.output.summary }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1264,
+        96
+      ],
+      "id": "489a8710-5aac-4194-adb9-c4e29dcb6e57",
+      "name": "Respond to Webhook1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get availability in a calendar in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3501f449-81a1-40ba-a83f-2f1b605c0f7e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b5388500334025073081c30623a4aa2d7461d56eb20058170a57e95e07879760"
+  },
+  "nodeGroups": [],
+  "id": "kONBpdtKGLAhrDsL",
+  "tags": []
+}

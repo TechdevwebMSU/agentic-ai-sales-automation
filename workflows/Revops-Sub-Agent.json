@@ -1,0 +1,268 @@
+{
+  "name": "Revops-Sub-Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.sales_lead_description }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Based on the input from the user which describes a sales lead, you should reply with a structured version of the lead. Your reply will be sent to Pipedrive to create a lead record."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        128,
+        0
+      ],
+      "id": "d044a2ce-0449-4346-a559-835c970a96a7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {
+          "reasoningEffort": "low"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        240
+      ],
+      "id": "2e5bae72-9e21-49bc-bdc3-b2629f48aa93",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "VsgqlJVU4MevsLqf",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"name\": \"The full name of the lead\",\n  \"company\": \"The company where they work\",\n  \"role\": \"Their job title\",\n  \"email\": \"Their email address\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        240
+      ],
+      "id": "4597ade9-1a3d-4589-aae2-3d3308dbf6a9",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "resource": "organization",
+        "name": "={{ $json.output.company }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.pipedrive",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "8212951e-aca6-4f1d-b8d1-3628c056d5da",
+      "name": "Create an organization",
+      "credentials": {
+        "pipedriveApi": {
+          "id": "1GBhgIGpokffQBi6",
+          "name": "Pipedrive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "person",
+        "name": "={{ $('AI Agent').item.json.output.name }}",
+        "additionalFields": {
+          "emails": {
+            "emailProperties": [
+              {
+                "value": "={{ $('AI Agent').item.json.output.email\n}}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.pipedrive",
+      "typeVersion": 2,
+      "position": [
+        704,
+        0
+      ],
+      "id": "1cb620bd-05a8-495c-952a-e425ab6f9f0c",
+      "name": "Create a person",
+      "credentials": {
+        "pipedriveApi": {
+          "id": "1GBhgIGpokffQBi6",
+          "name": "Pipedrive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "lead",
+        "title": "={{ $('AI Agent').item.json.output.name }}",
+        "organization_id": "={{ $('Create an organization').item.json.id }}",
+        "additionalFields": {
+          "person_id": "={{ $json.id }}"
+        }
+      },
+      "type": "n8n-nodes-base.pipedrive",
+      "typeVersion": 2,
+      "position": [
+        928,
+        0
+      ],
+      "id": "6bbffa97-d8ef-4fa4-b20f-241db4297b28",
+      "name": "Create a lead",
+      "credentials": {
+        "pipedriveApi": {
+          "id": "1GBhgIGpokffQBi6",
+          "name": "Pipedrive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Parse Data\nUse an Agent with Structured Outputs",
+        "height": 560,
+        "width": 416
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        32,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "2e02a7ea-e416-4978-9312-05054b4a43ef",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Load Data\nStore prospect data in Pipedrive",
+        "height": 560,
+        "width": 624
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        448,
+        -400
+      ],
+      "typeVersion": 1,
+      "id": "41ed2a65-4d37-4853-8128-0aa1ec96001f",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "sales_lead_description"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -96,
+        0
+      ],
+      "id": "c8e01203-1cd6-4b03-9c0c-cd64c2c91585",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Create an organization",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an organization": {
+      "main": [
+        [
+          {
+            "node": "Create a person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a person": {
+      "main": [
+        [
+          {
+            "node": "Create a lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2f0cf366-6852-4db7-981b-28a5d71d0d05",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b5388500334025073081c30623a4aa2d7461d56eb20058170a57e95e07879760"
+  },
+  "nodeGroups": [],
+  "id": "2bcDTi9QgzP4kuxV",
+  "tags": []
+}

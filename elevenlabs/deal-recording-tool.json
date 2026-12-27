@@ -1,9 +1,61 @@
 {
-  "name": "deal-recording",
-  "description": "Sanitized configuration example for recording deal updates",
-  "parameters": {
-    "type": "object",
-    "properties": {},
-    "required": []
-  }
+  "type": "webhook",
+  "name": "deal_recording",
+  "description": "Use this tool to record in the CRM that the person with the given name has called in; this will open a new deal record in the CRM. Call this as soon as you know the user's name.",
+  "disable_interruptions": false,
+  "interruption_mode": "allow",
+  "force_pre_tool_speech": false,
+  "pre_tool_speech": "auto",
+  "tool_call_sound": null,
+  "tool_call_sound_behavior": "auto",
+  "tool_error_handling_mode": "auto",
+  "large_result_handling": {
+    "enabled": true,
+    "max_text_result_length": null,
+    "max_voice_result_length": null
+  },
+  "execution_mode": "immediate",
+  "block_concurrent_calls": false,
+  "follow_redirects": false,
+  "follow_redirects_allowed_domains": [],
+  "api_schema": {
+    "url": "https://example.com/webhook/YOUR_DEAL_RECORDING_WEBHOOK",
+    "method": "POST",
+    "path_params_schema": [],
+    "query_params_schema": [],
+    "request_body_schema": {
+      "id": "body",
+      "type": "object",
+      "description": "Give the name of the person who is calling.",
+      "properties": [
+        {
+          "id": "name",
+          "type": "string",
+          "value_type": "llm_prompt",
+          "description": "The name of the caller, firstname and lastname.",
+          "dynamic_variable": "",
+          "constant_value": "",
+          "enum": null,
+          "is_system_provided": false,
+          "required": false
+        }
+      ],
+      "additional_properties": null,
+      "required": false,
+      "dynamic_variable": "",
+      "value_type": "llm_prompt"
+    },
+    "request_headers": [],
+    "content_type": "application/json",
+    "auth_connection": null,
+    "mtls_auth_connection": null,
+    "mtls_on_token_request": false,
+    "response_filter": null
+  },
+  "assignments": [],
+  "response_timeout_secs": 60,
+  "dynamic_variables": {
+    "dynamic_variable_placeholders": {}
+  },
+  "response_mocks": []
 }
